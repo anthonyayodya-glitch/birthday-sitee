@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday මගෙ මැණික 🎂</title>
+
+<style>
+* { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+  height: 100vh;
+  background: linear-gradient(135deg, #000000, #1a1a1a);
+  color: white;
+}
+
+/* Screens */
+.screen {
+  position: absolute;
+  width: 100%;
+  height: 100vh;
+  left: 100%;
+  opacity: 0;
+  transition: all 0.6s ease;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.screen.active {
+  left: 0;
+  opacity: 1;
+}
+
+.screen.exit-left {
+  left: -100%;
+}
+
+/* Card */
+.card {
+  background: #fff0f6;
+  color: #ff4d6d;
+  padding: 25px;
+  border-radius: 25px;
+  width: 90%;
+  max-width: 320px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+/* Buttons */
+button {
+  padding: 12px 20px;
+  border-radius: 25px;
+  border: none;
+  margin-top: 15px;
+  background: linear-gradient(45deg, #ff4d6d, #ff758f);
+  color: white;
+  cursor: pointer;
+}
+
+/* Floating hearts */
+#hearts-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.heart-float {
+  position: fixed;
+  animation: floatUp linear forwards;
+}
+
+@keyframes floatUp {
+  to {
+    transform: translateY(-120vh);
+    opacity: 0;
+  }
+}
+
+/* Celebration */
+.celebrate {
+  animation: explode 1.5s ease-out forwards;
+}
+
+@keyframes explode {
+  to {
+    transform: translate(var(--x), var(--y)) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Stars */
+#stars {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+/* Popup */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+.popup-box {
+  background: #fff0f6;
+  color: #ff4d6d;
+  padding: 20px;
+  border-radius: 20px;
+  text-align: center;
+  width: 260px;
+  animation: pop 0.4s ease;
+}
+
+@keyframes pop {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🌌 Stars -->
+<canvas id="stars"></canvas>
+
+<!-- 💕 Hearts -->
+<div id="hearts-container"></div>
+
+<!-- 🎵 Music -->
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<button onclick="toggleMusic()">🎵</button>
+
+<!-- Screens -->
+<div class="screen active" id="s1">
+  <div class="card">
+    <h1>Hey මගෙ මැණික ❤️</h1>
+    <button onclick="start()">Start 💖</button>
+  </div>
+</div>
+
+<div class="screen" id="s2">
+  <div class="card">
+    <p>You are my happiness 💕</p>
+    <button onclick="next(3)">Next</button>
+  </div>
+</div>
+
+<div class="screen" id="s3">
+  <div class="card">
+    <p>Our love story 💫</p>
+    <button onclick="next(4)">Next</button>
+  </div>
+</div>
+
+<div class="screen" id="s4">
+  <div class="card">
+    <p>Happy Birthday 🎂❤️</p>
+    <button onclick="next(5)">Next</button>
+  </div>
+</div>
+
+<div class="screen" id="s5">
+  <div class="card">
+    <p>Do you love me? 💖</p>
+    <button onclick="answer(true)">Yes</button>
+    <button onclick="answer(false)">No</button>
+  </div>
+</div>
+
+<div class="screen" id="s6">
+  <div class="card">
+    <h1>Forever ❤️</h1>
+    <button onclick="celebrateLove()">Celebrate 🎉</button>
+  </div>
+</div>
+
+<!-- 💌 Popup -->
+<div class="overlay" id="lovePopup">
+  <div class="popup-box">
+    <p id="popupText"></p>
+    <button onclick="closePopup()">Continue 💖</button>
+  </div>
+</div>
+
+<script>
+// Navigation
+function start() {
+  document.getElementById("bgMusic").play().catch(()=>{});
+  next(2);
+}
+
+function next(n) {
+  const current = document.querySelector(".active");
+  const next = document.getElementById("s"+n);
+
+  current.classList.add("exit-left");
+
+  setTimeout(()=>{
+    current.classList.remove("active","exit-left");
+    next.classList.add("active");
+
+    if(n===6) setTimeout(celebrateLove,500);
+
+  },500);
+}
+
+// Popup instead of alert
+function answer(val){
+  const popup = document.getElementById("lovePopup");
+  const text = document.getElementById("popupText");
+
+  if(val){
+    text.innerHTML = "Yayyy 😍💖 I love you sooo much මගෙ මැණික 💕";
+  } else {
+    text.innerHTML = "Aneyy 😢 but I still love you forever 💖";
+  }
+
+  popup.style.display = "flex";
+}
+
+function closePopup(){
+  document.getElementById("lovePopup").style.display = "none";
+  next(6);
+}
+
+// Music
+function toggleMusic(){
+  const m = document.getElementById("bgMusic");
+  m.paused ? m.play() : m.pause();
+}
+
+// Hearts
+function createHeart(x=window.innerWidth*Math.random(),y=window.innerHeight){
+  const h=document.createElement("div");
+  h.className="heart-float";
+  const arr=["💖","💕","💗","💘"];
+  h.innerHTML=arr[Math.floor(Math.random()*arr.length)];
+  h.style.left=x+"px";
+  h.style.top=y+"px";
+  document.getElementById("hearts-container").appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+}
+
+setInterval(()=>createHeart(),800);
+
+document.addEventListener("click",e=>{
+  for(let i=0;i<5;i++) createHeart(e.clientX,e.clientY);
+});
+
+// Celebration
+function celebrateLove(){
+  const c=document.getElementById("hearts-container");
+  const items=["💖","🎉","✨","💕"];
+  for(let i=0;i<30;i++){
+    const el=document.createElement("div");
+    el.className="celebrate";
+    el.innerHTML=items[Math.floor(Math.random()*items.length)];
+    el.style.position="fixed";
+    el.style.left="50%";
+    el.style.top="50%";
+    el.style.setProperty("--x",(Math.random()-0.5)*500+"px");
+    el.style.setProperty("--y",(Math.random()-0.5)*500+"px");
+    c.appendChild(el);
+    setTimeout(()=>el.remove(),1500);
+  }
+}
+
+// Stars
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth; canvas.height=innerHeight;
+let stars=[];
+for(let i=0;i<100;i++){
+  stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height});
+}
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="white";
+  stars.forEach(s=>{
+    ctx.fillRect(s.x,s.y,2,2);
+    s.y+=0.3;
+    if(s.y>canvas.height) s.y=0;
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+</script>
+
+</body>
+</html>
